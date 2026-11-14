@@ -30,6 +30,7 @@ class ChatPageResponse(BaseModel):
 
 class FinderSendResponse(BaseModel):
     chat_token: str | None = None  # only on the first message; the browser must keep it
+    conversation_id: uuid.UUID  # so the "found" report can be linked to this chat
     message: ChatMessageResponse
 
 

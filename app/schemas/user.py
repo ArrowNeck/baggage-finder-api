@@ -34,15 +34,13 @@ class UserCreate(BaseSchema):
 
 class UserUpdate(BaseSchema):
     name: Name | None = None
-    email: Email | None = None
     phone: Phone | None = None
-    fcm_token: FcmToken | None = None  # null clears the token
 
     @model_validator(mode="after")
     def _check(self) -> "UserUpdate":
         if not self.model_fields_set:
             raise ValueError("At least one field must be provided")
-        for field in ("name", "email"):
+        for field in ("name", "phone"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} cannot be null")
         return self

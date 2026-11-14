@@ -9,6 +9,7 @@ from app.core.exceptions import NotFoundError, RateLimitError
 from app.models.baggage import Baggage
 from app.models.user import User
 from app.repositories.baggage_repository import BaggageRepository
+from app.repositories.chat_repository import ChatRepository
 from app.repositories.scan_event_repository import ScanEventRepository
 from app.schemas.public import FoundRequest, PublicBaggageResponse, PublicOwner
 from app.utils.logger import get_logger
@@ -35,6 +36,7 @@ class PublicBaggageService:
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.baggage = BaggageRepository(db)
+        self.chats = ChatRepository(db)
         self.events = ScanEventRepository(db)
 
     async def _resolve(self, token_id: str) -> tuple[Baggage, User]:
@@ -87,12 +89,22 @@ class PublicBaggageService:
         ):
             raise RateLimitError(retry_after=settings.QR_FOUND_COOLDOWN_SECONDS)
 
+        # The id comes from the client, so only link it when it really is a chat about
+        # this bag; otherwise one bag's event could point at another bag's conversation.
+        conversation_id = payload.conversation_id
+        if conversation_id is not None:
+            conversation = await self.chats.get_for_baggage(conversation_id, bag.id)
+            if conversation is None:
+                raise NotFoundError("Conversation", str(conversation_id))
+            conversation_id = conversation.id
+
         has_location = payload.latitude is not None and payload.longitude is not None
         note = payload.message or None
         contact = payload.contact or None
         event = await self.events.create(
             baggage_id=bag.id,
             kind=ScanKind.found.value,
+            conversation_id=conversation_id,
             latitude=payload.latitude,
             longitude=payload.longitude,
             accuracy_m=payload.accuracy,

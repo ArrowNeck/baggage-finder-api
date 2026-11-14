@@ -17,9 +17,12 @@ async def test_create_baggage_defaults_and_server_fields(client):
 
 async def test_category_defaults_to_general_and_brand_is_optional(client):
     t = await register(client)
-    r = await client.post(f"{API}/baggage", headers=auth(t), json={"name": "Case", "color": "red"})
+    r = await client.post(
+        f"{API}/baggage", headers=auth(t), json={"name": "Case", "color": "#FF0000"}
+    )
     assert r.status_code == 201
     assert r.json()["category"] == "general" and r.json()["brand"] is None
+    assert r.json()["color"] == "#FF0000"
 
 
 async def test_token_ids_are_unique(client):
@@ -61,7 +64,13 @@ async def test_list_is_scoped_paginated_and_filterable(client):
     b = await register(client, email="b@gmail.com")
     for i in range(3):
         await create_bag(client, a, name=f"A{i}")
-    await create_bag(client, a, name="Cam", category="camera", status="lost")
+    cam = await create_bag(client, a, name="Cam", category="camera")
+    # status is not accepted on create; it has its own route.
+    assert (
+        await client.patch(
+            f"{API}/baggage/{cam['id']}/status", headers=auth(a), json={"status": "lost"}
+        )
+    ).status_code == 200
     await create_bag(client, b, name="B0")
 
     r = await client.get(f"{API}/baggage?limit=2&page=1", headers=auth(a))

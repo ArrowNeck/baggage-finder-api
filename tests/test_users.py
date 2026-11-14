@@ -17,20 +17,32 @@ async def test_get_own_user_only(client):
     assert (await client.get(f"{API}/users/not-a-uuid", headers=auth(a))).status_code == 400
 
 
-async def test_patch_user_profile_and_fcm_token(client):
+async def test_patch_user_profile(client):
     a = await register(client)
     url = f"{API}/users/{a['user']['id']}"
-    r = await client.patch(
-        url, headers=auth(a), json={"phone": "555-0100", "fcm_token": "new_fcm_token"}
-    )
+    r = await client.patch(url, headers=auth(a), json={"phone": "555-0100"})
     assert r.status_code == 200
     body = r.json()
-    assert body["phone"] == "555-0100" and body["fcm_token"] == "new_fcm_token"
+    assert body["phone"] == "555-0100"
     assert body["updated_at"] > body["created_at"]
     assert body["name"] == "John Doe"  # untouched fields stay
 
-    cleared = await client.patch(url, headers=auth(a), json={"fcm_token": None})
-    assert cleared.status_code == 200 and cleared.json()["fcm_token"] is None
+    renamed = await client.patch(url, headers=auth(a), json={"name": "Jane Doe"})
+    assert renamed.status_code == 200
+    assert renamed.json()["name"] == "Jane Doe" and renamed.json()["phone"] == "555-0100"
+
+
+async def test_email_and_fcm_token_are_not_patchable(client):
+    a = await register(client, fcm_token="original_fcm_token")
+    url = f"{API}/users/{a['user']['id']}"
+    for payload in ({"email": "new@gmail.com"}, {"fcm_token": "new_fcm_token"}):
+        r = await client.patch(url, headers=auth(a), json=payload)
+        assert r.status_code == 400, payload
+        assert r.json()["error"]["code"] == "VALIDATION_ERROR"
+
+    current = (await client.get(url, headers=auth(a))).json()
+    assert current["email"] == "john@gmail.com"
+    assert current["fcm_token"] == "original_fcm_token"
 
 
 async def test_patch_user_rejects_immutable_null_and_empty(client):
@@ -47,19 +59,6 @@ async def test_patch_user_rejects_immutable_null_and_empty(client):
     ):
         r = await client.patch(url, headers=auth(a), json=payload)
         assert r.status_code == 400, payload
-
-
-async def test_patch_user_email_conflict_and_normalisation(client):
-    a = await register(client)
-    await register(client, email="b@gmail.com")
-    url = f"{API}/users/{a['user']['id']}"
-    assert (
-        await client.patch(url, headers=auth(a), json={"email": "B@gmail.com"})
-    ).status_code == 409
-    ok = await client.patch(url, headers=auth(a), json={"email": "New@Gmail.com"})
-    assert ok.status_code == 200 and ok.json()["email"] == "new@gmail.com"
-    same = await client.patch(url, headers=auth(a), json={"email": "new@gmail.com"})
-    assert same.status_code == 200  # re-sending your own email is fine
 
 
 async def test_cannot_patch_or_delete_other_user(client):

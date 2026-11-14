@@ -33,15 +33,24 @@ def _enum_values(enum_cls: type[enum.Enum]) -> list[str]:
     return [str(member.value) for member in enum_cls]
 
 
+_HEX_DIGITS = "0123456789abcdef"
+
+
+def _hex_color_sql() -> str:
+    """CHECK expression for '#RRGGBB' that both Postgres and SQLite understand.
+
+    Postgres regex (`~`) and SQLite `GLOB` are dialect-specific, so the test is
+    built from portable `length` / `substr` / `lower` / `IN` primitives.
+    """
+    digits = ", ".join(repr(digit) for digit in _HEX_DIGITS)
+    positions = [f"lower(substr(color, {pos}, 1)) IN ({digits})" for pos in range(2, 8)]
+    return "length(color) = 7 AND substr(color, 1, 1) = '#' AND " + " AND ".join(positions)
+
+
 class Baggage(Base, TimestampMixin):
     __tablename__ = "baggages"
 
-    __table_args__ = (
-        CheckConstraint(
-            "color ~ '^#[0-9A-Fa-f]{6}$'",
-            name="ck_baggages_color_hex",
-        ),
-    )
+    __table_args__ = (CheckConstraint(_hex_color_sql(), name="ck_baggages_color_hex"),)
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
 

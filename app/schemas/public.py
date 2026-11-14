@@ -37,6 +37,7 @@ class FoundRequest(BaseSchema):
     accuracy: AccuracyM | None = None
     message: Note | None = None
     contact: Contact | None = None
+    conversation_id: uuid.UUID | None = None  # if the finder wants to start a chat with the owner
 
     @model_validator(mode="after")
     def _location_is_a_pair(self) -> "FoundRequest":
@@ -51,6 +52,7 @@ class PublicActionResponse(BaseModel):
 
 class ScanEventResponse(BaseResponse):
     id: uuid.UUID
+    conversation_id: uuid.UUID | None = None  # if the finder wants to start a chat with the owner
     kind: ScanKind
     latitude: float | None = None
     longitude: float | None = None

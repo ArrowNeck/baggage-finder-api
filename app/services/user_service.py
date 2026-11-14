@@ -2,7 +2,7 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import BadRequestError, ConflictError, NotFoundError
+from app.core.exceptions import BadRequestError, NotFoundError
 from app.core.security import hash_password_async, verify_password_async
 from app.models.user import User
 from app.repositories.token_repository import TokenRepository
@@ -36,12 +36,12 @@ class UserService:
         self._require_self(current_user, user_id)
         changes = payload.model_dump(exclude_unset=True)
 
-        new_email = changes.get("email")
-        if new_email and new_email != current_user.email:
-            if await self.users.email_exists(new_email, exclude_id=current_user.id):
-                raise ConflictError(
-                    "An account with this email already exists", code="EMAIL_EXISTS"
-                )
+        # new_email = changes.get("email")
+        # if new_email and new_email != current_user.email:
+        #     if await self.users.email_exists(new_email, exclude_id=current_user.id):
+        #         raise ConflictError(
+        #             "An account with this email already exists", code="EMAIL_EXISTS"
+        #         )
 
         user = await self.users.update(current_user, **changes)
         await self.db.commit()

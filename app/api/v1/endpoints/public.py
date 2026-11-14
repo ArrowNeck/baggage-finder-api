@@ -98,7 +98,7 @@ async def finder_send_message(
 ) -> FinderSendResponse:
     """Finder -> owner. Without X-Chat-Token this starts a conversation and returns a
     `chat_token` that the browser must keep and send with every later request."""
-    message, new_token, job = await FinderChatService(db).send(
+    message, new_token, job, conversation_id = await FinderChatService(db).send(
         token_id, chat_token, payload.message
     )
     if job and job.token:
@@ -112,7 +112,9 @@ async def finder_send_message(
             data_only=job.data_only,
         )
     return FinderSendResponse(
-        chat_token=new_token, message=ChatMessageResponse.model_validate(message)
+        chat_token=new_token,
+        conversation_id=conversation_id,
+        message=ChatMessageResponse.model_validate(message),
     )
 
 

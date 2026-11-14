@@ -81,8 +81,12 @@ class FinderChatService:
 
     async def send(
         self, token_id: str, chat_token: str | None, text: str
-    ) -> tuple[ChatMessage, str | None, PushJob]:
-        """Returns (message, new_chat_token_or_None, push_for_owner)."""
+    ) -> tuple[ChatMessage, str | None, PushJob, uuid.UUID]:
+        """Returns (message, new_chat_token_or_None, push_for_owner, conversation_id).
+
+        The conversation id is echoed back so the QR page can attach it to its
+        "found" report, letting the owner open the chat straight from the report.
+        """
         bag, owner = await self._resolve_bag(token_id)
         if bag.status == Status.recovered:
             raise _closed_error()
@@ -128,7 +132,7 @@ class FinderChatService:
             thread=str(conversation.id),  # groups the notifications of one conversation
             data_only=settings.PUSH_CHAT_DATA_ONLY,
         )
-        return message, new_token, push
+        return message, new_token, push, conversation.id
 
     async def messages(self, token_id: str, chat_token: str | None, after: int) -> ChatPageResponse:
         bag, _ = await self._resolve_bag(token_id)
@@ -164,9 +168,11 @@ class OwnerChatService:
                 id=c.id,
                 baggage_id=c.baggage_id,
                 baggage_name=name,
-                status=c.status,
+                status=ConversationStatus(c.status),
                 last_message=c.last_message_preview,
-                last_message_sender=c.last_message_sender,
+                last_message_sender=(
+                    ChatSender(c.last_message_sender) if c.last_message_sender else None
+                ),
                 last_message_at=c.last_message_at,
                 unread_count=unread,
                 created_at=c.created_at,

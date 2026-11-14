@@ -105,7 +105,7 @@ async def send_push(
         app = init_firebase()
     except Exception:
         # Bad credentials must never turn a scan or a chat message into a 500.
-        logger.exception("Firebase initialisation failed")
+        logger.exception("Firebase initialization failed")
         return False
     if app is None:
         logger.info("Push skipped: Firebase disabled")

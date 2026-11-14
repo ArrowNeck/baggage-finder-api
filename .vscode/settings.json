@@ -1,3 +1,21 @@
 {
-  "cSpell.words": ["ondelete"]
+  "cSpell.words": [
+    "Firestore",
+    "htmlcov",
+    "ondelete",
+    "onupdate",
+    "pycache",
+    "pytest",
+    "qodo",
+    "venv",
+    "vercel"
+  ],
+  "python.analysis.diagnosticSeverityOverrides": {
+    "reportMissingTypeStubs": "none",
+    "reportUnknownMemberType": "none",
+    "reportUnknownVariableType": "none",
+    "reportUnknownArgumentType": "none",
+    "reportUnknownParameterType": "none",
+    "reportUnknownLambdaType": "none"
+  }
 }

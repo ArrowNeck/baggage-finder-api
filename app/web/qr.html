@@ -1,836 +1,1543 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="no-referrer">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#4f46e5">
-<title>Baggage Finder</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Crect x='18' y='24' width='28' height='24' rx='5' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M26 24v-5a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v5' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
-<style nonce="__NONCE__">
-:root {
-  --bg: #f3f4fb;
-  --surface: #ffffff;
-  --surface-2: #f6f7fd;
-  --text: #12142b;
-  --muted: #62668a;
-  --line: #e4e6f4;
-  --brand: #4f46e5;
-  --brand-2: #7c3aed;
-  --accent: #06b6d4;
-  --ok: #059669;
-  --ok-bg: #d1fae5;
-  --warn: #b45309;
-  --warn-bg: #fef3c7;
-  --bad: #be123c;
-  --bad-bg: #ffe4e6;
-  --info: #3730a3;
-  --info-bg: #e0e7ff;
-  --shadow: 0 1px 2px rgba(18, 20, 43, .06), 0 12px 32px -8px rgba(55, 48, 163, .22);
-  --radius: 24px;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0b0d1a;
-    --surface: #151833;
-    --surface-2: #1c2042;
-    --text: #eef0ff;
-    --muted: #a2a7d0;
-    --line: #272b52;
-    --ok: #34d399;
-    --ok-bg: #064e3b;
-    --warn: #fbbf24;
-    --warn-bg: #451a03;
-    --bad: #fb7185;
-    --bad-bg: #4c0519;
-    --info: #a5b4fc;
-    --info-bg: #25286b;
-    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 16px 40px -10px rgba(0, 0, 0, .6);
-  }
-}
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.5 ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-.hero {
-  position: relative;
-  overflow: hidden;
-  padding: calc(env(safe-area-inset-top, 0px) + 36px) 24px 112px;
-  color: #fff;
-  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #0891b2 120%);
-  text-align: center;
-}
-.hero::before, .hero::after {
-  content: "";
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(40px);
-  opacity: .55;
-}
-.hero::before { width: 260px; height: 260px; left: -90px; top: -80px; background: #22d3ee; }
-.hero::after { width: 300px; height: 300px; right: -120px; bottom: -150px; background: #f472b6; }
-.hero > * { position: relative; z-index: 1; }
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  letter-spacing: .02em;
-  font-size: 14px;
-  padding: 6px 14px 6px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .16);
-  backdrop-filter: blur(6px);
-}
-.brand svg { width: 18px; height: 18px; }
-.badge {
-  width: 88px;
-  height: 88px;
-  margin: 24px auto 16px;
-  border-radius: 28px;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, .18);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
-  position: relative;
-}
-.badge svg { width: 44px; height: 44px; }
-.badge::after {
-  content: "";
-  position: absolute;
-  inset: -10px;
-  border-radius: 36px;
-  border: 2px solid rgba(255, 255, 255, .45);
-  animation: pulse 2.4s ease-out infinite;
-}
-@keyframes pulse {
-  0% { transform: scale(.92); opacity: .9; }
-  100% { transform: scale(1.25); opacity: 0; }
-}
-.hero h1 { margin: 0 auto 8px; font-size: 26px; line-height: 1.2; max-width: 20ch; }
-.hero p { margin: 0 auto; max-width: 34ch; opacity: .92; }
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>Baggage Finder</title>
+    <link
+      rel="icon"
+      type="image/png"
+      href="data:image/png;base64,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"
+    />
+    <style nonce="__NONCE__">
+      :root {
+        --bg: #f3f4fb;
+        --surface: #ffffff;
+        --surface-2: #f6f7fd;
+        --text: #12142b;
+        --muted: #62668a;
+        --line: #e4e6f4;
+        --brand: #4f46e5;
+        --brand-2: #7c3aed;
+        --accent: #06b6d4;
+        --ok: #059669;
+        --ok-bg: #d1fae5;
+        --warn: #b45309;
+        --warn-bg: #fef3c7;
+        --bad: #be123c;
+        --bad-bg: #ffe4e6;
+        --info: #3730a3;
+        --info-bg: #e0e7ff;
+        --shadow:
+          0 1px 2px rgba(18, 20, 43, 0.06),
+          0 12px 32px -8px rgba(55, 48, 163, 0.22);
+        --radius: 24px;
+        --logo: url("data:image/webp;base64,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");
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b0d1a;
+          --surface: #151833;
+          --surface-2: #1c2042;
+          --text: #eef0ff;
+          --muted: #a2a7d0;
+          --line: #272b52;
+          --ok: #34d399;
+          --ok-bg: #064e3b;
+          --warn: #fbbf24;
+          --warn-bg: #451a03;
+          --bad: #fb7185;
+          --bad-bg: #4c0519;
+          --info: #a5b4fc;
+          --info-bg: #25286b;
+          --shadow:
+            0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -10px rgba(0, 0, 0, 0.6);
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html {
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font:
+          16px/1.5 ui-sans-serif,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          "Helvetica Neue",
+          Arial,
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: calc(env(safe-area-inset-top, 0px) + 36px) 24px 112px;
+        color: #fff;
+        background: linear-gradient(
+          135deg,
+          #4338ca 0%,
+          #6d28d9 55%,
+          #0891b2 120%
+        );
+        text-align: center;
+      }
+      .hero::before,
+      .hero::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(40px);
+        opacity: 0.55;
+      }
+      .hero::before {
+        width: 260px;
+        height: 260px;
+        left: -90px;
+        top: -80px;
+        background: #22d3ee;
+      }
+      .hero::after {
+        width: 300px;
+        height: 300px;
+        right: -120px;
+        bottom: -150px;
+        background: #f472b6;
+      }
+      .hero > * {
+        position: relative;
+        z-index: 1;
+      }
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        font-size: 14px;
+        padding: 6px 14px 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        backdrop-filter: blur(6px);
+      }
+      .brand-logo {
+        width: 22px;
+        height: 22px;
+        border-radius: 7px;
+        background: var(--logo) center / cover no-repeat;
+        flex: none;
+      }
+      .badge {
+        width: 88px;
+        height: 88px;
+        margin: 24px auto 16px;
+        border-radius: 28px;
+        display: grid;
+        place-items: center;
+        background:
+          var(--logo) center / cover no-repeat,
+          rgba(255, 255, 255, 0.18);
+        box-shadow:
+          0 10px 28px -8px rgba(0, 0, 0, 0.45),
+          0 0 0 2px rgba(255, 255, 255, 0.5);
+        position: relative;
+      }
+      .badge::after {
+        content: "";
+        position: absolute;
+        inset: -10px;
+        border-radius: 36px;
+        border: 2px solid rgba(255, 255, 255, 0.45);
+        animation: pulse 2.4s ease-out infinite;
+      }
+      @keyframes pulse {
+        0% {
+          transform: scale(0.92);
+          opacity: 0.9;
+        }
+        100% {
+          transform: scale(1.25);
+          opacity: 0;
+        }
+      }
+      .hero h1 {
+        margin: 0 auto 8px;
+        font-size: 26px;
+        line-height: 1.2;
+        max-width: 20ch;
+      }
+      .hero p {
+        margin: 0 auto;
+        max-width: 34ch;
+        opacity: 0.92;
+      }
 
-main {
-  max-width: 480px;
-  margin: -72px auto 0;
-  padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 32px);
-  position: relative;
-  z-index: 2;
-}
-.card {
-  background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 22px;
-  margin-bottom: 16px;
-}
-.title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.title-row h2 { margin: 0; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
-.chip {
-  flex: none;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--info-bg);
-  color: var(--info);
-  white-space: nowrap;
-}
-.chip.status-lost { background: var(--bad-bg); color: var(--bad); }
-.chip.status-recovered { background: var(--ok-bg); color: var(--ok); }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 18px 0 0; }
-.fact { background: var(--surface-2); border-radius: 16px; padding: 12px 14px; min-width: 0; }
-.fact dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.fact dd { margin: 2px 0 0; font-weight: 600; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; }
-.swatch { width: 16px; height: 16px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
+      main {
+        max-width: 480px;
+        margin: -72px auto 0;
+        padding: 0 16px calc(env(safe-area-inset-bottom, 0px) + 32px);
+        position: relative;
+        z-index: 2;
+      }
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px;
+        margin-bottom: 16px;
+      }
+      .title-row {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .title-row h2 {
+        margin: 0;
+        font-size: 22px;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+      .chip {
+        flex: none;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--info-bg);
+        color: var(--info);
+        white-space: nowrap;
+      }
+      .chip.status-lost {
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+      .chip.status-recovered {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin: 18px 0 0;
+      }
+      .fact {
+        background: var(--surface-2);
+        border-radius: 16px;
+        padding: 12px 14px;
+        min-width: 0;
+      }
+      .fact dt {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .fact dd {
+        margin: 2px 0 0;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        overflow-wrap: anywhere;
+      }
+      .swatch {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        flex: none;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+      }
 
-.owner { display: flex; align-items: center; gap: 14px; }
-.avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-weight: 700;
-  font-size: 20px;
-  color: #fff;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  flex: none;
-}
-.owner .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-.owner .name { font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
-.owner .grow { flex: 1; min-width: 0; }
+      .owner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+        font-size: 20px;
+        color: #fff;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        flex: none;
+      }
+      .owner .label {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .owner .name {
+        font-size: 18px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+      }
+      .owner .grow {
+        flex: 1;
+        min-width: 0;
+      }
 
-.btn {
-  appearance: none;
-  border: 0;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-  min-height: 52px;
-  padding: 0 22px;
-  border-radius: 16px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  text-decoration: none;
-  transition: transform .12s ease, box-shadow .2s ease, opacity .2s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.btn svg { width: 20px; height: 20px; flex: none; }
-.btn:active { transform: scale(.98); }
-.btn:focus-visible, .field:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.btn[disabled] { opacity: .6; cursor: progress; }
-.btn-primary {
-  width: 100%;
-  color: #fff;
-  background: linear-gradient(135deg, var(--brand), var(--brand-2));
-  box-shadow: 0 10px 24px -8px rgba(79, 70, 229, .7);
-}
-.btn-ghost { width: 100%; color: var(--text); background: var(--surface-2); }
-.btn-link { color: var(--brand); background: var(--info-bg); min-height: 44px; padding: 0 16px; border-radius: 14px; }
-@media (prefers-color-scheme: dark) { .btn-link { color: var(--info); } }
-.hint { margin: 12px 4px 0; font-size: 13px; color: var(--muted); text-align: center; }
-.hint svg { width: 14px; height: 14px; vertical-align: -2px; margin-right: 4px; }
+      .btn {
+        appearance: none;
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        min-height: 52px;
+        padding: 0 22px;
+        border-radius: 16px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-decoration: none;
+        transition:
+          transform 0.12s ease,
+          box-shadow 0.2s ease,
+          opacity 0.2s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn:focus-visible,
+      .field:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+      .btn[disabled] {
+        opacity: 0.6;
+        cursor: progress;
+      }
+      .btn-primary {
+        width: 100%;
+        color: #fff;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.7);
+      }
+      .btn-ghost {
+        width: 100%;
+        color: var(--text);
+        background: var(--surface-2);
+      }
+      .btn-link {
+        color: var(--brand);
+        background: var(--info-bg);
+        min-height: 44px;
+        padding: 0 16px;
+        border-radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .btn-link {
+          color: var(--info);
+        }
+      }
+      .hint {
+        margin: 12px 4px 0;
+        font-size: 13px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .hint svg {
+        width: 14px;
+        height: 14px;
+        vertical-align: -2px;
+        margin-right: 4px;
+      }
 
-.done { text-align: center; padding: 8px 4px; }
-.done .tick {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  margin: 0 auto 14px;
-  display: grid;
-  place-items: center;
-  color: var(--ok);
-  background: var(--ok-bg);
-  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1);
-}
-.done .tick svg { width: 36px; height: 36px; }
-@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.done h3 { margin: 0 0 6px; font-size: 20px; }
-.done p { margin: 0; color: var(--muted); }
+      .done {
+        text-align: center;
+        padding: 8px 4px;
+      }
+      .done .tick {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        margin: 0 auto 14px;
+        display: grid;
+        place-items: center;
+        color: var(--ok);
+        background: var(--ok-bg);
+        animation: pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+      }
+      .done .tick svg {
+        width: 36px;
+        height: 36px;
+      }
+      @keyframes pop {
+        from {
+          transform: scale(0.4);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .done h3 {
+        margin: 0 0 6px;
+        font-size: 20px;
+      }
+      .done p {
+        margin: 0;
+        color: var(--muted);
+      }
 
-.notfound { text-align: center; padding: 28px 22px; }
-.notfound h2 { margin: 12px 0 6px; }
-.notfound p { color: var(--muted); margin: 0; }
-.notfound .emoji { font-size: 40px; }
+      .notfound {
+        text-align: center;
+        padding: 28px 22px;
+      }
+      .notfound h2 {
+        margin: 12px 0 6px;
+      }
+      .notfound p {
+        color: var(--muted);
+        margin: 0;
+      }
+      .notfound .emoji {
+        font-size: 40px;
+      }
 
-.skeleton .bar {
-  height: 18px;
-  border-radius: 9px;
-  margin-bottom: 14px;
-  background: linear-gradient(90deg, var(--surface-2) 25%, var(--line) 50%, var(--surface-2) 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
-.skeleton .bar.w60 { width: 60%; }
-.skeleton .bar.w40 { width: 40%; }
-@keyframes shimmer { to { background-position: -200% 0; } }
+      .skeleton .bar {
+        height: 18px;
+        border-radius: 9px;
+        margin-bottom: 14px;
+        background: linear-gradient(
+          90deg,
+          var(--surface-2) 25%,
+          var(--line) 50%,
+          var(--surface-2) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.4s linear infinite;
+      }
+      .skeleton .bar.w60 {
+        width: 60%;
+      }
+      .skeleton .bar.w40 {
+        width: 40%;
+      }
+      @keyframes shimmer {
+        to {
+          background-position: -200% 0;
+        }
+      }
 
-.chat-open { margin-top: 10px; }
-.chat-head h3 { margin: 0 0 12px; font-size: 18px; overflow-wrap: anywhere; }
-.chat-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 120px;
-  max-height: 340px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 2px 2px 8px;
-}
-.chat-empty { margin: auto; padding: 16px; text-align: center; color: var(--muted); font-size: 14px; }
-.msg { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 15px; overflow-wrap: anywhere; white-space: pre-wrap; }
-.msg time { display: block; margin-top: 2px; font-size: 11px; opacity: .7; }
-.msg.finder { align-self: flex-end; color: #fff; background: linear-gradient(135deg, var(--brand), var(--brand-2)); border-bottom-right-radius: 6px; }
-.msg.owner { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 6px; }
-.chat-form { display: flex; gap: 8px; margin-top: 8px; }
-.chat-form .field { flex: 1; min-width: 0; }
-.btn-send { width: auto; min-height: 48px; padding: 0 20px; flex: none; }
-.chat-note { margin: 10px 2px 0; font-size: 12px; color: var(--muted); }
+      .chat-open {
+        margin-top: 10px;
+      }
+      .chat-head h3 {
+        margin: 0 0 12px;
+        font-size: 18px;
+        overflow-wrap: anywhere;
+      }
+      .chat-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 120px;
+        max-height: 340px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 2px 2px 8px;
+      }
+      .chat-empty {
+        margin: auto;
+        padding: 16px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .msg {
+        max-width: 82%;
+        padding: 10px 14px;
+        border-radius: 18px;
+        font-size: 15px;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+      }
+      .msg time {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        opacity: 0.7;
+      }
+      .msg a {
+        color: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+      }
+      .msg.finder {
+        align-self: flex-end;
+        color: #fff;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        border-bottom-right-radius: 6px;
+      }
+      .msg.owner {
+        align-self: flex-start;
+        background: var(--surface-2);
+        border-bottom-left-radius: 6px;
+      }
+      .chat-form {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .chat-form .field {
+        flex: 1;
+        min-width: 0;
+      }
+      .btn-send {
+        width: auto;
+        min-height: 48px;
+        padding: 0 20px;
+        flex: none;
+      }
+      .chat-note {
+        margin: 10px 2px 0;
+        font-size: 12px;
+        color: var(--muted);
+      }
 
-dialog {
-  border: 0;
-  padding: 0;
-  color: var(--text);
-  background: var(--surface);
-  width: min(100%, 520px);
-  max-width: 100%;
-  margin: auto auto 0;
-  border-radius: 28px 28px 0 0;
-  box-shadow: 0 -20px 60px rgba(0, 0, 0, .35);
-}
-dialog::backdrop { background: rgba(10, 12, 30, .55); backdrop-filter: blur(3px); }
-dialog[open] { animation: rise .28s cubic-bezier(.2, .9, .3, 1); }
-@keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (min-width: 560px) { dialog { margin: auto; border-radius: 28px; } }
-.sheet { padding: 24px 22px calc(env(safe-area-inset-bottom, 0px) + 22px); display: grid; gap: 12px; }
-.sheet h3 { margin: 0; font-size: 20px; }
-.sheet p { margin: 0; color: var(--muted); font-size: 14px; }
-.sheet label { font-size: 13px; font-weight: 600; display: grid; gap: 6px; }
-.field {
-  font: inherit;
-  width: 100%;
-  color: var(--text);
-  background: var(--surface-2);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 12px 14px;
-  resize: vertical;
-}
-.status { min-height: 20px; font-size: 14px; border-radius: 12px; }
-.status.warn { padding: 10px 12px; background: var(--warn-bg); color: var(--warn); }
-.status.bad { padding: 10px 12px; background: var(--bad-bg); color: var(--bad); }
-.cancel { background: none; color: var(--muted); min-height: 40px; }
+      dialog {
+        border: 0;
+        padding: 0;
+        color: var(--text);
+        background: var(--surface);
+        width: min(100%, 520px);
+        max-width: 100%;
+        margin: auto auto 0;
+        border-radius: 28px 28px 0 0;
+        box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.35);
+      }
+      dialog::backdrop {
+        background: rgba(10, 12, 30, 0.55);
+        backdrop-filter: blur(3px);
+      }
+      dialog[open] {
+        animation: rise 0.28s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      @keyframes rise {
+        from {
+          transform: translateY(40px);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      @media (min-width: 560px) {
+        dialog {
+          margin: auto;
+          border-radius: 28px;
+        }
+      }
+      .sheet {
+        padding: 24px 22px calc(env(safe-area-inset-bottom, 0px) + 22px);
+        display: grid;
+        gap: 12px;
+      }
+      .sheet h3 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .sheet p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .sheet label {
+        font-size: 13px;
+        font-weight: 600;
+        display: grid;
+        gap: 6px;
+      }
+      .field {
+        font: inherit;
+        width: 100%;
+        color: var(--text);
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 12px 14px;
+        resize: vertical;
+      }
+      .status {
+        min-height: 20px;
+        font-size: 14px;
+        border-radius: 12px;
+      }
+      .status.warn {
+        padding: 10px 12px;
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .status.bad {
+        padding: 10px 12px;
+        background: var(--bad-bg);
+        color: var(--bad);
+      }
+      .cancel {
+        background: none;
+        color: var(--muted);
+        min-height: 40px;
+      }
 
-footer { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 16px 0; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-</style>
-</head>
-<body>
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 12px;
+        padding: 4px 16px 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <span class="brand">
+        <span class="brand-logo" aria-hidden="true"></span>
+        Baggage Finder
+      </span>
+      <div class="badge" aria-hidden="true"></div>
+      <h1 id="heroTitle">Looking up this tag…</h1>
+      <p id="heroSub">One moment.</p>
+    </header>
 
-<header class="hero">
-  <span class="brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>
-    Baggage Finder
-  </span>
-  <div class="badge" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="12" rx="3"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M9 12v4M15 12v4"/></svg>
-  </div>
-  <h1 id="heroTitle">Looking up this tag…</h1>
-  <p id="heroSub">One moment.</p>
-</header>
+    <main>
+      <noscript
+        ><div class="card notfound">
+          <h2>JavaScript is needed</h2>
+          <p>Please enable JavaScript to see this bag’s details.</p>
+        </div></noscript
+      >
 
-<main>
-  <noscript><div class="card notfound"><h2>JavaScript is needed</h2><p>Please enable JavaScript to see this bag’s details.</p></div></noscript>
+      <section
+        id="loading"
+        class="card skeleton"
+        aria-busy="true"
+        aria-label="Loading"
+      >
+        <div class="bar w60"></div>
+        <div class="bar"></div>
+        <div class="bar w40"></div>
+      </section>
 
-  <section id="loading" class="card skeleton" aria-busy="true" aria-label="Loading">
-    <div class="bar w60"></div><div class="bar"></div><div class="bar w40"></div>
-  </section>
-
-  <section id="notfound" class="card notfound" hidden>
-    <div class="emoji" aria-hidden="true">🧳</div>
-    <h2>We couldn’t find this tag</h2>
-    <p>The link may be damaged or the tag was removed. Please check the QR code and try again.</p>
-  </section>
-
-  <div id="content" hidden>
-    <section class="card" aria-labelledby="bagName">
-      <div class="title-row">
-        <h2 id="bagName"></h2>
-        <span id="statusChip" class="chip"></span>
-      </div>
-      <dl class="facts">
-        <div class="fact"><dt>Category</dt><dd id="category"></dd></div>
-        <div class="fact"><dt>Brand</dt><dd id="brand"></dd></div>
-        <div class="fact"><dt>Colour</dt><dd><span id="swatch" class="swatch" hidden></span><span id="colorText"></span></dd></div>
-      </dl>
-    </section>
-
-    <section class="card" aria-label="Owner">
-      <div class="owner">
-        <div id="avatar" class="avatar" aria-hidden="true"></div>
-        <div class="grow">
-          <div class="label">Owner</div>
-          <div id="ownerName" class="name"></div>
-        </div>
-        <a id="callBtn" class="btn btn-link" hidden>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-          Call
-        </a>
-      </div>
-    </section>
-
-    <section class="card" id="actionCard">
-      <div id="cta">
-        <button id="notifyBtn" class="btn btn-primary" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-          Notify the owner
-        </button>
-        <p class="hint">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          You choose whether to share your location. It goes only to the owner.
+      <section id="notfound" class="card notfound" hidden>
+        <div class="emoji" aria-hidden="true">🧳</div>
+        <h2>We couldn’t find this tag</h2>
+        <p>
+          The link may be damaged or the tag was removed. Please check the QR
+          code and try again.
         </p>
+      </section>
+
+      <div id="content" hidden>
+        <section class="card" aria-labelledby="bagName">
+          <div class="title-row">
+            <h2 id="bagName"></h2>
+            <span id="statusChip" class="chip"></span>
+          </div>
+          <dl class="facts">
+            <div class="fact">
+              <dt>Category</dt>
+              <dd id="category"></dd>
+            </div>
+            <div class="fact">
+              <dt>Brand</dt>
+              <dd id="brand"></dd>
+            </div>
+            <div class="fact">
+              <dt>Colour</dt>
+              <dd>
+                <span id="swatch" class="swatch" hidden></span
+                ><span id="colorText"></span>
+              </dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="card" aria-label="Owner">
+          <div class="owner">
+            <div id="avatar" class="avatar" aria-hidden="true"></div>
+            <div class="grow">
+              <div class="label">Owner</div>
+              <div id="ownerName" class="name"></div>
+            </div>
+            <a id="callBtn" class="btn btn-link" hidden>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"
+                />
+              </svg>
+              Call
+            </a>
+          </div>
+        </section>
+
+        <section class="card" id="actionCard">
+          <div id="cta">
+            <button id="notifyBtn" class="btn btn-primary" type="button">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.7 21a2 2 0 0 1-3.4 0" />
+              </svg>
+              Notify the owner
+            </button>
+            <p class="hint">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              You choose whether to share your location. It goes only to the
+              owner.
+            </p>
+          </div>
+          <div id="done" class="done" role="status" aria-live="polite" hidden>
+            <div class="tick">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3>The owner has been notified</h3>
+            <p id="doneText">
+              Thank you for helping this bag find its way home.
+            </p>
+          </div>
+          <div id="recovered" class="done" hidden>
+            <div class="tick">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+            <h3>Already back with its owner</h3>
+            <p>Nothing more to do. Thank you!</p>
+          </div>
+        </section>
+
+        <section
+          class="card"
+          id="chatCard"
+          aria-label="Chat with the owner"
+          hidden
+        >
+          <div class="chat-head">
+            <h3 id="chatTitle">Chat with the owner</h3>
+          </div>
+          <div id="chatList" class="chat-list" role="log" aria-live="polite">
+            <div id="chatEmpty" class="chat-empty">
+              Say hello and tell the owner where the bag is.
+            </div>
+          </div>
+          <div id="chatClosed" class="status warn" hidden>
+            This conversation has been closed.
+          </div>
+          <form id="chatForm" class="chat-form" autocomplete="off">
+            <input
+              id="chatInput"
+              class="field"
+              type="text"
+              maxlength="1000"
+              placeholder="Write a message…"
+              aria-label="Message"
+              enterkeyhint="send"
+            />
+            <button
+              id="chatSend"
+              class="btn btn-primary btn-send"
+              type="submit"
+            >
+              Send
+            </button>
+          </form>
+          <div
+            id="chatStatus"
+            class="status"
+            role="status"
+            aria-live="polite"
+          ></div>
+          <p class="chat-note">
+            Only you and the owner can see this chat. Please don’t share
+            anything private.
+          </p>
+        </section>
       </div>
-      <div id="done" class="done" role="status" aria-live="polite" hidden>
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
-        <h3>The owner has been notified</h3>
-        <p id="doneText">Thank you for helping this bag find its way home.</p>
+
+      <footer>Baggage Finder · Helping lost bags get home</footer>
+    </main>
+
+    <dialog id="sheet" aria-labelledby="sheetTitle">
+      <div class="sheet">
+        <h3 id="sheetTitle">Let the owner know</h3>
+        <p>
+          Your message starts a chat with the owner, who can reply right away.
+          Sharing your location is optional and helps them collect the bag
+          faster. Your browser will ask for permission first.
+        </p>
+        <label
+          >Message for the owner (optional)
+          <textarea
+            id="note"
+            class="field"
+            rows="2"
+            maxlength="280"
+            placeholder="Default: I found this bag. Or e.g. Left at the Gate 12 desk"
+          ></textarea>
+        </label>
+        <label
+          >How can they reach you? (optional)
+          <input
+            id="contact"
+            class="field"
+            type="text"
+            maxlength="100"
+            autocomplete="off"
+            placeholder="Phone or email"
+          />
+        </label>
+        <div
+          id="sheetStatus"
+          class="status"
+          role="status"
+          aria-live="polite"
+        ></div>
+        <button id="shareBtn" class="btn btn-primary" type="button">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          Share my location &amp; notify
+        </button>
+        <button id="plainBtn" class="btn btn-ghost" type="button">
+          Notify without location
+        </button>
+        <button id="cancelBtn" class="btn cancel" type="button">Cancel</button>
       </div>
-      <div id="recovered" class="done" hidden>
-        <div class="tick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg></div>
-        <h3>Already back with its owner</h3>
-        <p>Nothing more to do. Thank you!</p>
-      </div>
-      <button id="chatOpenBtn" class="btn btn-ghost chat-open" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        Message the owner
-      </button>
-    </section>
+    </dialog>
 
-    <section class="card" id="chatCard" aria-label="Chat with the owner" hidden>
-      <div class="chat-head"><h3 id="chatTitle">Chat with the owner</h3></div>
-      <div id="chatList" class="chat-list" role="log" aria-live="polite">
-        <div id="chatEmpty" class="chat-empty">Say hello and tell the owner where the bag is.</div>
-      </div>
-      <div id="chatClosed" class="status warn" hidden>This conversation has been closed.</div>
-      <form id="chatForm" class="chat-form" autocomplete="off">
-        <input id="chatInput" class="field" type="text" maxlength="1000" placeholder="Write a message…" aria-label="Message" enterkeyhint="send">
-        <button id="chatSend" class="btn btn-primary btn-send" type="submit">Send</button>
-      </form>
-      <div id="chatStatus" class="status" role="status" aria-live="polite"></div>
-      <p class="chat-note">Only you and the owner can see this chat. Please don’t share anything private.</p>
-    </section>
-  </div>
-
-  <footer>Baggage Finder · Helping lost bags get home</footer>
-</main>
-
-<dialog id="sheet" aria-labelledby="sheetTitle">
-  <div class="sheet">
-    <h3 id="sheetTitle">Let the owner know</h3>
-    <p>Sharing where you are helps the owner collect their bag faster. Your browser will ask for permission first.</p>
-    <label>Note for the owner (optional)
-      <textarea id="note" class="field" rows="2" maxlength="280" placeholder="e.g. Left at the Gate 12 desk"></textarea>
-    </label>
-    <label>How can they reach you? (optional)
-      <input id="contact" class="field" type="text" maxlength="100" autocomplete="off" placeholder="Phone or email">
-    </label>
-    <div id="sheetStatus" class="status" role="status" aria-live="polite"></div>
-    <button id="shareBtn" class="btn btn-primary" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      Share my location &amp; notify
-    </button>
-    <button id="plainBtn" class="btn btn-ghost" type="button">Notify without location</button>
-    <button id="cancelBtn" class="btn cancel" type="button">Cancel</button>
-  </div>
-</dialog>
-
-<script nonce="__NONCE__">
-// If the main script ever fails to start, say so instead of hanging on "Looking up this tag…".
-window.addEventListener("error", () => {
-  const title = document.getElementById("heroTitle");
-  if (title && title.textContent.indexOf("Looking up") === 0) {
-    title.textContent = "This page couldn’t start";
-    document.getElementById("heroSub").textContent = "Please reload. If it keeps happening, try another browser.";
-    const loading = document.getElementById("loading");
-    if (loading) loading.hidden = true;
-  }
-});
-</script>
-<script nonce="__NONCE__">
-(() => {
-  "use strict";
-  const API = "__API_PREFIX__";
-  const token = decodeURIComponent(location.pathname.split("/").filter(Boolean).pop() || "");
-  const $ = (id) => document.getElementById(id);
-  const on = (id, type, fn) => { const el = $(id); if (el) el.addEventListener(type, fn); };
-  const CATEGORY = { general: "General", luggage: "Luggage", cargo: "Cargo", camera: "Camera", other: "Other" };
-  const STATUS = { active: "Active", lost: "Reported lost", recovered: "Recovered" };
-
-  let tagStatus = null;
-  let busy = false;
-
-  function show(name) {
-    for (const id of ["loading", "notfound", "content"]) $(id).hidden = id !== name;
-  }
-
-  async function api(path, options = {}) {
-    const res = await fetch(API + "/public/qr/" + encodeURIComponent(token) + path, {
-      method: options.method || "GET",
-      headers: { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(options.headers || {}) },
-      body: options.body ? JSON.stringify(options.body) : undefined,
-      cache: "no-store",
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-    });
-    let data = null;
-    try { data = await res.json(); } catch { /* empty body */ }
-    return { ok: res.ok, status: res.status, data };
-  }
-
-  function setHero(title, sub) {
-    $("heroTitle").textContent = title;
-    $("heroSub").textContent = sub;
-  }
-
-  function render(d) {
-    tagStatus = d.status;
-    document.title = d.name + " · Baggage Finder";
-    // Everything below uses textContent, so owner-supplied text can never inject markup.
-    $("bagName").textContent = d.name;
-    $("category").textContent = CATEGORY[d.category] || d.category;
-    $("brand").textContent = d.brand || "Not specified";
-    $("colorText").textContent = d.color;
-    const swatch = $("swatch");
-    if (window.CSS && CSS.supports("color", d.color)) {
-      swatch.style.backgroundColor = d.color;
-      swatch.hidden = false;
-    }
-    const chip = $("statusChip");
-    chip.textContent = STATUS[d.status] || d.status;
-    if (d.status === "lost" || d.status === "recovered") chip.classList.add("status-" + d.status);
-
-    const first = d.owner.first_name || "Owner";
-    $("ownerName").textContent = first;
-    $("avatar").textContent = first.slice(0, 1).toUpperCase();
-    if (d.owner.phone) {
-      const call = $("callBtn");
-      call.href = "tel:" + d.owner.phone.replace(/[^0-9+]/g, "");
-      call.hidden = false;
-    }
-
-    if (d.status === "lost") {
-      setHero("This bag has been reported lost", "Thank you for stopping. Let the owner know you’ve found it.");
-    } else if (d.status === "recovered") {
-      setHero("This bag is back with its owner", "No action needed.");
-    } else {
-      setHero("You found a tagged bag", "If it was left behind, let the owner know in one tap.");
-    }
-    if (d.status === "recovered") {
-      $("cta").hidden = true;
-      $("recovered").hidden = false;
-      if ($("chatOpenBtn")) $("chatOpenBtn").hidden = true;
-    }
-    chat.ownerName = first;
-    show("content");
-  }
-
-  // Tell the backend the page was opened (once per browser tab). Done from JavaScript, not the
-  // HTML request, so link-preview bots and crawlers never trigger an owner notification.
-  function recordScan() {
-    const key = "scan:" + token;
-    try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch { /* private mode */ }
-    api("/scan", { method: "POST" }).catch(() => {});
-  }
-
-  function getLocation() {
-    return new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition((p) => resolve(p.coords), reject, {
-        enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 0,
-      });
-    });
-  }
-
-  function locationMessage(err) {
-    if (err && err.code === 1) return "Location permission was denied. You can allow it in your browser settings, or notify the owner without it.";
-    if (err && err.code === 3) return "Finding your location took too long. Try again, or notify the owner without it.";
-    return "We couldn’t get your location. Try again, or notify the owner without it.";
-  }
-
-  function setStatus(text, kind) {
-    const el = $("sheetStatus");
-    el.textContent = text || "";
-    el.className = "status" + (kind ? " " + kind : "");
-  }
-
-  function setBusy(value) {
-    busy = value;
-    for (const id of ["shareBtn", "plainBtn", "cancelBtn"]) $(id).disabled = value;
-  }
-
-  async function submit(withLocation) {
-    if (busy) return;
-    setBusy(true);
-    setStatus(withLocation ? "Getting your location…" : "Sending…");
-    const body = {};
-    if (withLocation) {
-      try {
-        const c = await getLocation();
-        body.latitude = c.latitude;
-        body.longitude = c.longitude;
-        if (Number.isFinite(c.accuracy)) body.accuracy = c.accuracy;
-      } catch (err) {
-        setStatus(locationMessage(err), "warn");
-        setBusy(false);
-        return;
-      }
-      setStatus("Sending…");
-    }
-    const note = $("note").value.trim();
-    const contact = $("contact").value.trim();
-    if (note) body.message = note;
-    if (contact) body.contact = contact;
-
-    try {
-      const res = await api("/found", { method: "POST", body });
-      if (res.ok) {
-        $("doneText").textContent = withLocation
-          ? "Your location was shared with the owner. Thank you for helping!"
-          : "Thank you for helping this bag find its way home.";
-        $("sheet").close();
-        $("cta").hidden = true;
-        $("done").hidden = false;
-        $("done").scrollIntoView({ behavior: "smooth", block: "center" });
-      } else if (res.status === 429) {
-        setStatus("The owner was just notified. Please wait a minute before sending again.", "warn");
-      } else {
-        setStatus("Something went wrong. Please try again.", "bad");
-      }
-    } catch {
-      setStatus("No connection. Check your internet and try again.", "bad");
-    }
-    setBusy(false);
-  }
-
-  function openSheet() {
-    setStatus("");
-    const canLocate = "geolocation" in navigator && window.isSecureContext;
-    $("shareBtn").hidden = !canLocate;
-    $("plainBtn").textContent = canLocate ? "Notify without location" : "Notify the owner";
-    $("sheet").showModal();
-  }
-
-  on("notifyBtn", "click", openSheet);
-  on("shareBtn", "click", () => submit(true));
-  on("plainBtn", "click", () => submit(false));
-  on("cancelBtn", "click", () => $("sheet").close());
-
-  // ── Chat ───────────────────────────────────────────────────────────────────
-  // The finder has no account. The server hands out a random chat token with their first
-  // message; we keep it in this browser so the conversation survives a reload.
-  const chat = {
-    token: null, lastId: 0, seen: new Set(), timer: null, closed: false, sending: false, ownerName: "the owner",
-    lastChange: Date.now(),
-    rt: null, rtLive: false, rtFailed: false, rtUnsub: null, // Firebase live updates
-  };
-
-  function chatStore(op, value) {
-    const key = "chat:" + token;
-    try {
-      if (op === "get") return localStorage.getItem(key);
-      if (op === "set") localStorage.setItem(key, value);
-      if (op === "del") localStorage.removeItem(key);
-    } catch { /* storage unavailable */ }
-    return null;
-  }
-
-  function setChatStatus(text, kind) {
-    const el = $("chatStatus");
-    el.textContent = text || "";
-    el.className = "status" + (kind ? " " + kind : "");
-  }
-
-  function addMessage(m) {
-    if (chat.seen.has(m.id)) return false;
-    chat.seen.add(m.id);
-    chat.lastId = Math.max(chat.lastId, m.id);
-    const empty = $("chatEmpty");
-    if (empty) empty.remove();
-    const el = document.createElement("div");
-    el.className = "msg " + (m.sender === "finder" ? "finder" : "owner");
-    const text = document.createElement("span");
-    text.textContent = m.body; // never innerHTML: messages are untrusted
-    const time = document.createElement("time");
-    time.textContent = new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    el.append(text, time);
-    $("chatList").append(el);
-    return true;
-  }
-
-  function renderMessages(messages) {
-    const list = $("chatList");
-    const nearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
-    let added = false;
-    for (const m of messages) added = addMessage(m) || added;
-    if (added && (nearBottom || chat.lastId === messages[messages.length - 1].id)) list.scrollTop = list.scrollHeight;
-  }
-
-  // The finder has no push channel, so the page asks the server for news. Polling is adaptive:
-  // fast while the conversation is active, slower as it goes quiet, paused in a hidden tab.
-  const POLL_STEPS = [[0, 3000], [60000, 6000], [180000, 15000], [600000, 30000]]; // [quiet for ms, delay ms]
-  function pollDelay() {
-    if (chat.rtLive) return 60000; // Firebase says when something changed; this is only a safety net
-    const quiet = Date.now() - chat.lastChange;
-    let delay = POLL_STEPS[0][1];
-    for (const [after, ms] of POLL_STEPS) if (quiet >= after) delay = ms;
-    return delay;
-  }
-  function stopChatPolling() { clearTimeout(chat.timer); chat.timer = null; }
-  function schedulePoll() {
-    stopChatPolling();
-    if (!chat.token || chat.closed) return;
-    chat.timer = setTimeout(async () => { await pollChat(); schedulePoll(); }, pollDelay());
-  }
-
-  function setChatClosed(closed) {
-    chat.closed = closed;
-    $("chatClosed").hidden = !closed;
-    $("chatForm").hidden = closed;
-    if (closed) { stopChatPolling(); stopRealtime(); }
-  }
-
-  function resetChat() {
-    chatStore("del");
-    stopChatPolling();
-    stopRealtime();
-    chat.rtFailed = false;
-    chat.token = null;
-    chat.lastId = 0;
-    chat.seen.clear();
-    $("chatList").replaceChildren();
-    const empty = document.createElement("div");
-    empty.id = "chatEmpty";
-    empty.className = "chat-empty";
-    empty.textContent = "Say hello and tell the owner where the bag is.";
-    $("chatList").append(empty);
-  }
-
-  async function pollChat() {
-    if (!chat.token || document.hidden) return;
-    try {
-      const res = await api("/chat/messages?after=" + chat.lastId, { headers: { "X-Chat-Token": chat.token } });
-      if (res.ok) {
-        if (res.data.messages.length) {
-          renderMessages(res.data.messages);
-          chat.lastChange = Date.now(); // news: go back to fast polling
+    <script nonce="__NONCE__">
+      // If the main script ever fails to start, say so instead of hanging on "Looking up this tag…".
+      window.addEventListener("error", () => {
+        const title = document.getElementById("heroTitle");
+        if (title && title.textContent.indexOf("Looking up") === 0) {
+          title.textContent = "This page couldn’t start";
+          document.getElementById("heroSub").textContent =
+            "Please reload. If it keeps happening, try another browser.";
+          const loading = document.getElementById("loading");
+          if (loading) loading.hidden = true;
         }
-        setChatClosed(res.data.closed);
-      } else if (res.status === 401) {
-        resetChat();
-      }
-    } catch { /* offline: try again on the next tick */ }
-  }
-
-  // ── Live updates through Firebase ─────────────────────────────────────────────
-  // The server mints a Firebase sign-in that can read exactly one tiny "signal" document. It
-  // changes whenever the conversation does; we then fetch the new messages from our own API with
-  // the usual cursor request. Any failure here just leaves the adaptive polling above in charge.
-  function stopRealtime() {
-    if (chat.rtUnsub) { try { chat.rtUnsub(); } catch { /* already closed */ } }
-    chat.rtUnsub = null;
-    chat.rtLive = false;
-    chat.rt = null;
-  }
-
-  async function loadFirebase(version) {
-    if (window.__firebaseSdk) return window.__firebaseSdk; // test seam
-    const base = "https://www.gstatic.com/firebasejs/" + version + "/";
-    const [app, auth, firestore] = await Promise.all([
-      import(base + "firebase-app.js"),
-      import(base + "firebase-auth.js"),
-      import(base + "firebase-firestore.js"),
-    ]);
-    return { ...app, ...auth, ...firestore };
-  }
-
-  async function startRealtime() {
-    if (!chat.token || chat.rt || chat.rtFailed || chat.closed) return;
-    chat.rt = "connecting";
-    try {
-      const res = await api("/chat/realtime", { method: "POST", headers: { "X-Chat-Token": chat.token } });
-      if (!res.ok) throw new Error("not available"); // 503: the server has no Firebase configured
-      const s = res.data;
-      const fb = await loadFirebase(s.sdk_version);
-      const app = fb.initializeApp({ apiKey: s.api_key, authDomain: s.auth_domain, projectId: s.project_id }, "finder-" + s.conversation_id);
-      await fb.signInWithCustomToken(fb.getAuth(app), s.custom_token);
-      if (!chat.token || chat.closed) { chat.rt = null; return; } // the chat ended while we connected
-      chat.rtUnsub = fb.onSnapshot(
-        fb.doc(fb.getFirestore(app), "conversations", s.conversation_id),
-        () => {
-          if (!chat.rtLive) { chat.rtLive = true; schedulePoll(); } // live: slow the safety net down
-          pollChat(); // something changed (or this is the first look): fetch from the cursor
-        },
-        () => { stopRealtime(); chat.rtFailed = true; schedulePoll(); }, // e.g. permission lost
-      );
-      chat.rt = "live";
-    } catch {
-      stopRealtime();
-      chat.rtFailed = true; // keep polling; don't retry on this page
-    }
-  }
-
-  function openChat() {
-    $("chatCard").hidden = false;
-    $("chatOpenBtn").hidden = true;
-    $("chatTitle").textContent = "Chat with " + chat.ownerName;
-    if (chat.token) { chat.lastChange = Date.now(); pollChat(); schedulePoll(); startRealtime(); }
-    $("chatCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }
-
-  on("chatOpenBtn", "click", () => { openChat(); $("chatInput").focus(); });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) return;
-    chat.lastChange = Date.now(); // back on the page: check now, then poll fast again
-    pollChat();
-    schedulePoll();
-  });
-
-  on("chatForm", "submit", async (event) => {
-    event.preventDefault();
-    if (chat.sending || chat.closed) return;
-    const input = $("chatInput");
-    const text = input.value.trim();
-    if (!text) return;
-    chat.sending = true;
-    $("chatSend").disabled = true;
-    setChatStatus("");
-    try {
-      const res = await api("/chat/messages", {
-        method: "POST",
-        body: { message: text },
-        headers: chat.token ? { "X-Chat-Token": chat.token } : {},
       });
-      if (res.ok) {
-        if (res.data.chat_token) { chat.token = res.data.chat_token; chatStore("set", chat.token); }
-        input.value = "";
-        chat.lastChange = Date.now();
-        await pollChat(); // fetch from the cursor so messages stay in order
-        schedulePoll();
-        startRealtime();
-      } else if (res.status === 401) {
-        resetChat();
-        setChatStatus("Your chat session expired. Please send your message again.", "warn");
-      } else if (res.status === 429) {
-        setChatStatus("You’re sending messages too quickly. Please wait a moment.", "warn");
-      } else if (res.status === 409) {
-        setChatClosed(true);
-      } else {
-        setChatStatus("Message not sent. Please try again.", "bad");
-      }
-    } catch {
-      setChatStatus("No connection. Check your internet and try again.", "bad");
-    }
-    chat.sending = false;
-    $("chatSend").disabled = false;
-  });
+    </script>
+    <script nonce="__NONCE__">
+      (() => {
+        "use strict";
+        const API = "__API_PREFIX__";
+        const token = decodeURIComponent(
+          location.pathname.split("/").filter(Boolean).pop() || "",
+        );
+        const $ = (id) => document.getElementById(id);
+        const on = (id, type, fn) => {
+          const el = $(id);
+          if (el) el.addEventListener(type, fn);
+        };
+        const CATEGORY = {
+          general: "General",
+          luggage: "Luggage",
+          cargo: "Cargo",
+          camera: "Camera",
+          other: "Other",
+        };
+        const STATUS = {
+          active: "Active",
+          lost: "Reported lost",
+          recovered: "Recovered",
+        };
 
-  async function init() {
-    if (!token) { show("notfound"); setHero("Tag not found", "Please check the QR code."); return; }
-    try {
-      const res = await api("");
-      if (res.ok) {
-        render(res.data);
-        if (tagStatus !== "recovered") {
-          recordScan();
-          chat.token = chatStore("get");
-          if (chat.token) openChat();
+        let tagStatus = null;
+        let busy = false;
+        const DEFAULT_NOTE = "I found this bag";
+        let started = null; // set once the chat exists but the report is not sent yet, so a retry reuses it
+
+        function show(name) {
+          for (const id of ["loading", "notfound", "content"])
+            $(id).hidden = id !== name;
         }
-      } else {
-        setHero("Tag not found", "Please check the QR code.");
-        show("notfound");
-      }
-    } catch {
-      setHero("Can’t reach the server", "Check your connection and reload.");
-      show("notfound");
-    }
-  }
-  init();
-})();
-</script>
-</body>
+
+        async function api(path, options = {}) {
+          const res = await fetch(
+            API + "/public/qr/" + encodeURIComponent(token) + path,
+            {
+              method: options.method || "GET",
+              headers: {
+                ...(options.body ? { "Content-Type": "application/json" } : {}),
+                ...(options.headers || {}),
+              },
+              body: options.body ? JSON.stringify(options.body) : undefined,
+              cache: "no-store",
+              credentials: "omit",
+              referrerPolicy: "no-referrer",
+            },
+          );
+          let data = null;
+          try {
+            data = await res.json();
+          } catch {
+            /* empty body */
+          }
+          return { ok: res.ok, status: res.status, data };
+        }
+
+        function setHero(title, sub) {
+          $("heroTitle").textContent = title;
+          $("heroSub").textContent = sub;
+        }
+
+        function render(d) {
+          tagStatus = d.status;
+          document.title = d.name + " · Baggage Finder";
+          // Everything below uses textContent, so owner-supplied text can never inject markup.
+          $("bagName").textContent = d.name;
+          $("category").textContent = CATEGORY[d.category] || d.category;
+          $("brand").textContent = d.brand || "Not specified";
+          $("colorText").textContent = d.color;
+          const swatch = $("swatch");
+          if (window.CSS && CSS.supports("color", d.color)) {
+            swatch.style.backgroundColor = d.color;
+            swatch.hidden = false;
+          }
+          const chip = $("statusChip");
+          chip.textContent = STATUS[d.status] || d.status;
+          if (d.status === "lost" || d.status === "recovered")
+            chip.classList.add("status-" + d.status);
+
+          const first = d.owner.first_name || "Owner";
+          $("ownerName").textContent = first;
+          $("avatar").textContent = first.slice(0, 1).toUpperCase();
+          if (d.owner.phone) {
+            const call = $("callBtn");
+            call.href = "tel:" + d.owner.phone.replace(/[^0-9+]/g, "");
+            call.hidden = false;
+          }
+
+          if (d.status === "lost") {
+            setHero(
+              "This bag has been reported lost",
+              "Thank you for stopping. Let the owner know you’ve found it.",
+            );
+          } else if (d.status === "recovered") {
+            setHero("This bag is back with its owner", "No action needed.");
+          } else {
+            setHero(
+              "You found a tagged bag",
+              "If it was left behind, let the owner know in one tap.",
+            );
+          }
+          if (d.status === "recovered") {
+            $("cta").hidden = true;
+            $("recovered").hidden = false;
+          }
+          chat.ownerName = first;
+          show("content");
+        }
+
+        // Tell the backend the page was opened (once per browser tab). Done from JavaScript, not the
+        // HTML request, so link-preview bots and crawlers never trigger an owner notification.
+        function recordScan() {
+          const key = "scan:" + token;
+          try {
+            if (sessionStorage.getItem(key)) return;
+            sessionStorage.setItem(key, "1");
+          } catch {
+            /* private mode */
+          }
+          api("/scan", { method: "POST" }).catch(() => {});
+        }
+
+        function getLocation() {
+          return new Promise((resolve, reject) => {
+            navigator.geolocation.getCurrentPosition(
+              (p) => resolve(p.coords),
+              reject,
+              {
+                enableHighAccuracy: true,
+                timeout: 12000,
+                maximumAge: 0,
+              },
+            );
+          });
+        }
+
+        function locationMessage(err) {
+          if (err && err.code === 1)
+            return "Location permission was denied. You can allow it in your browser settings, or notify the owner without it.";
+          if (err && err.code === 3)
+            return "Finding your location took too long. Try again, or notify the owner without it.";
+          return "We couldn’t get your location. Try again, or notify the owner without it.";
+        }
+
+        function setStatus(text, kind) {
+          const el = $("sheetStatus");
+          el.textContent = text || "";
+          el.className = "status" + (kind ? " " + kind : "");
+        }
+
+        function setBusy(value) {
+          busy = value;
+          for (const id of ["shareBtn", "plainBtn", "cancelBtn"])
+            $(id).disabled = value;
+        }
+
+        async function submit(withLocation) {
+          if (busy) return;
+          setBusy(true);
+          setStatus(withLocation ? "Getting your location…" : "Sending…");
+          const body = {};
+          if (withLocation) {
+            try {
+              const c = await getLocation();
+              body.latitude = c.latitude;
+              body.longitude = c.longitude;
+              if (Number.isFinite(c.accuracy)) body.accuracy = c.accuracy;
+            } catch (err) {
+              setStatus(locationMessage(err), "warn");
+              setBusy(false);
+              return;
+            }
+            setStatus("Sending…");
+          }
+          const note = $("note").value.trim() || DEFAULT_NOTE; // also the first chat message
+          const contact = $("contact").value.trim();
+
+          try {
+            // Chat first: the first message creates the conversation, so the report can carry its id
+            // and the owner's app can open the chat straight from the report.
+            if (!started) {
+              const first = await api("/chat/messages", {
+                method: "POST",
+                body: { message: note },
+              });
+              if (!first.ok || !first.data || !first.data.chat_token) {
+                if (first.status === 429)
+                  setStatus(
+                    "Please wait a minute before sending again.",
+                    "warn",
+                  );
+                else
+                  setStatus("Something went wrong. Please try again.", "bad");
+                setBusy(false);
+                return;
+              }
+              chat.token = first.data.chat_token;
+              started = { conversationId: first.data.conversation_id || null };
+              // Second message: the location as a map link, only if the finder shared it.
+              if (
+                Number.isFinite(body.latitude) &&
+                Number.isFinite(body.longitude)
+              ) {
+                try {
+                  await api("/chat/messages", {
+                    method: "POST",
+                    body: {
+                      message: mapMessage(
+                        body.latitude,
+                        body.longitude,
+                        body.accuracy,
+                      ),
+                    },
+                    headers: { "X-Chat-Token": chat.token },
+                  });
+                } catch {
+                  /* the location also goes with the report */
+                }
+              }
+            }
+
+            // Then the report, carrying the conversation id.
+            body.message = note;
+            if (started.conversationId)
+              body.conversation_id = started.conversationId;
+            if (contact) body.contact = contact;
+            const res = await api("/found", { method: "POST", body });
+            if (res.ok) {
+              $("doneText").textContent = withLocation
+                ? "Your location was shared with the owner. Thank you for helping!"
+                : "Thank you for helping this bag find its way home.";
+              chatStore("set", chat.token);
+              started = null;
+              $("sheet").close();
+              $("cta").hidden = true;
+              $("done").hidden = false;
+              chat.lastChange = Date.now();
+              openChat();
+            } else if (res.status === 429) {
+              setStatus(
+                "The owner was just notified. Please wait a minute before sending again.",
+                "warn",
+              );
+            } else {
+              setStatus("Something went wrong. Please try again.", "bad");
+            }
+          } catch {
+            setStatus(
+              "No connection. Check your internet and try again.",
+              "bad",
+            );
+          }
+          setBusy(false);
+        }
+
+        function openSheet() {
+          setStatus("");
+          const canLocate =
+            "geolocation" in navigator && window.isSecureContext;
+          $("shareBtn").hidden = !canLocate;
+          $("plainBtn").textContent = canLocate
+            ? "Notify without location"
+            : "Notify the owner";
+          $("sheet").showModal();
+        }
+
+        on("notifyBtn", "click", openSheet);
+        on("shareBtn", "click", () => submit(true));
+        on("plainBtn", "click", () => submit(false));
+        on("cancelBtn", "click", () => $("sheet").close());
+
+        // ── Chat ───────────────────────────────────────────────────────────────────
+        // The finder has no account. The server hands out a random chat token with their first
+        // message; we keep it in this browser so the conversation survives a reload.
+        const chat = {
+          token: null,
+          lastId: 0,
+          seen: new Set(),
+          timer: null,
+          closed: false,
+          sending: false,
+          ownerName: "the owner",
+          lastChange: Date.now(),
+          rt: null,
+          rtLive: false,
+          rtFailed: false,
+          rtUnsub: null, // Firebase live updates
+        };
+
+        function chatStore(op, value) {
+          const key = "chat:" + token;
+          try {
+            if (op === "get") return localStorage.getItem(key);
+            if (op === "set") localStorage.setItem(key, value);
+            if (op === "del") localStorage.removeItem(key);
+          } catch {
+            /* storage unavailable */
+          }
+          return null;
+        }
+
+        function setChatStatus(text, kind) {
+          const el = $("chatStatus");
+          el.textContent = text || "";
+          el.className = "status" + (kind ? " " + kind : "");
+        }
+
+        // Only our own Google Maps link format becomes clickable; everything else stays plain text.
+        const MAP_URL =
+          /https:\/\/www\.google\.com\/maps\?q=-?\d{1,3}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?/g;
+        function fillMessageText(el, body) {
+          let last = 0;
+          for (const match of String(body).matchAll(MAP_URL)) {
+            if (match.index > last)
+              el.append(document.createTextNode(body.slice(last, match.index)));
+            const a = document.createElement("a");
+            a.href = match[0];
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.textContent = "Open in Maps";
+            el.append(a);
+            last = match.index + match[0].length;
+          }
+          if (last < body.length)
+            el.append(document.createTextNode(body.slice(last)));
+        }
+
+        function mapMessage(lat, lng, accuracy) {
+          let text =
+            "📍 My location: https://www.google.com/maps?q=" +
+            lat.toFixed(6) +
+            "," +
+            lng.toFixed(6);
+          if (Number.isFinite(accuracy))
+            text += "\nAccuracy: about " + Math.round(accuracy) + " m";
+          return text;
+        }
+
+        function addMessage(m) {
+          if (chat.seen.has(m.id)) return false;
+          chat.seen.add(m.id);
+          chat.lastId = Math.max(chat.lastId, m.id);
+          const empty = $("chatEmpty");
+          if (empty) empty.remove();
+          const el = document.createElement("div");
+          el.className = "msg " + (m.sender === "finder" ? "finder" : "owner");
+          const text = document.createElement("span");
+          fillMessageText(text, m.body); // text nodes and a vetted link only, never innerHTML: messages are untrusted
+          const time = document.createElement("time");
+          time.textContent = new Date(m.created_at).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          });
+          el.append(text, time);
+          $("chatList").append(el);
+          return true;
+        }
+
+        function renderMessages(messages) {
+          const list = $("chatList");
+          const nearBottom =
+            list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+          let added = false;
+          for (const m of messages) added = addMessage(m) || added;
+          if (
+            added &&
+            (nearBottom || chat.lastId === messages[messages.length - 1].id)
+          )
+            list.scrollTop = list.scrollHeight;
+        }
+
+        // The finder has no push channel, so the page asks the server for news. Polling is adaptive:
+        // fast while the conversation is active, slower as it goes quiet, paused in a hidden tab.
+        const POLL_STEPS = [
+          [0, 3000],
+          [60000, 6000],
+          [180000, 15000],
+          [600000, 30000],
+        ]; // [quiet for ms, delay ms]
+        function pollDelay() {
+          if (chat.rtLive) return 60000; // Firebase says when something changed; this is only a safety net
+          const quiet = Date.now() - chat.lastChange;
+          let delay = POLL_STEPS[0][1];
+          for (const [after, ms] of POLL_STEPS) if (quiet >= after) delay = ms;
+          return delay;
+        }
+        function stopChatPolling() {
+          clearTimeout(chat.timer);
+          chat.timer = null;
+        }
+        function schedulePoll() {
+          stopChatPolling();
+          if (!chat.token || chat.closed) return;
+          chat.timer = setTimeout(async () => {
+            await pollChat();
+            schedulePoll();
+          }, pollDelay());
+        }
+
+        function setChatClosed(closed) {
+          chat.closed = closed;
+          $("chatClosed").hidden = !closed;
+          $("chatForm").hidden = closed;
+          if (closed) {
+            stopChatPolling();
+            stopRealtime();
+          }
+        }
+
+        function resetChat() {
+          chatStore("del");
+          stopChatPolling();
+          stopRealtime();
+          chat.rtFailed = false;
+          chat.token = null;
+          chat.lastId = 0;
+          chat.seen.clear();
+          $("chatList").replaceChildren();
+          const empty = document.createElement("div");
+          empty.id = "chatEmpty";
+          empty.className = "chat-empty";
+          empty.textContent = "Say hello and tell the owner where the bag is.";
+          $("chatList").append(empty);
+        }
+
+        async function pollChat() {
+          if (!chat.token || document.hidden) return;
+          try {
+            const res = await api("/chat/messages?after=" + chat.lastId, {
+              headers: { "X-Chat-Token": chat.token },
+            });
+            if (res.ok) {
+              if (res.data.messages.length) {
+                renderMessages(res.data.messages);
+                chat.lastChange = Date.now(); // news: go back to fast polling
+              }
+              setChatClosed(res.data.closed);
+            } else if (res.status === 401) {
+              resetChat();
+            }
+          } catch {
+            /* offline: try again on the next tick */
+          }
+        }
+
+        // ── Live updates through Firebase ─────────────────────────────────────────────
+        // The server mints a Firebase sign-in that can read exactly one tiny "signal" document. It
+        // changes whenever the conversation does; we then fetch the new messages from our own API with
+        // the usual cursor request. Any failure here just leaves the adaptive polling above in charge.
+        function stopRealtime() {
+          if (chat.rtUnsub) {
+            try {
+              chat.rtUnsub();
+            } catch {
+              /* already closed */
+            }
+          }
+          chat.rtUnsub = null;
+          chat.rtLive = false;
+          chat.rt = null;
+        }
+
+        async function loadFirebase(version) {
+          if (window.__firebaseSdk) return window.__firebaseSdk; // test seam
+          const base = "https://www.gstatic.com/firebasejs/" + version + "/";
+          const [app, auth, firestore] = await Promise.all([
+            import(base + "firebase-app.js"),
+            import(base + "firebase-auth.js"),
+            import(base + "firebase-firestore.js"),
+          ]);
+          return { ...app, ...auth, ...firestore };
+        }
+
+        async function startRealtime() {
+          if (!chat.token || chat.rt || chat.rtFailed || chat.closed) return;
+          chat.rt = "connecting";
+          try {
+            const res = await api("/chat/realtime", {
+              method: "POST",
+              headers: { "X-Chat-Token": chat.token },
+            });
+            if (!res.ok) throw new Error("not available"); // 503: the server has no Firebase configured
+            const s = res.data;
+            const fb = await loadFirebase(s.sdk_version);
+            const app = fb.initializeApp(
+              {
+                apiKey: s.api_key,
+                authDomain: s.auth_domain,
+                projectId: s.project_id,
+              },
+              "finder-" + s.conversation_id,
+            );
+            await fb.signInWithCustomToken(fb.getAuth(app), s.custom_token);
+            if (!chat.token || chat.closed) {
+              chat.rt = null;
+              return;
+            } // the chat ended while we connected
+            chat.rtUnsub = fb.onSnapshot(
+              fb.doc(fb.getFirestore(app), "conversations", s.conversation_id),
+              () => {
+                if (!chat.rtLive) {
+                  chat.rtLive = true;
+                  schedulePoll();
+                } // live: slow the safety net down
+                pollChat(); // something changed (or this is the first look): fetch from the cursor
+              },
+              () => {
+                stopRealtime();
+                chat.rtFailed = true;
+                schedulePoll();
+              }, // e.g. permission lost
+            );
+            chat.rt = "live";
+          } catch {
+            stopRealtime();
+            chat.rtFailed = true; // keep polling; don't retry on this page
+          }
+        }
+
+        function openChat() {
+          $("chatCard").hidden = false;
+          $("chatTitle").textContent = "Chat with " + chat.ownerName;
+          if (chat.token) {
+            chat.lastChange = Date.now();
+            pollChat();
+            schedulePoll();
+            startRealtime();
+          }
+          $("chatCard").scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+        }
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden) return;
+          chat.lastChange = Date.now(); // back on the page: check now, then poll fast again
+          pollChat();
+          schedulePoll();
+        });
+
+        on("chatForm", "submit", async (event) => {
+          event.preventDefault();
+          if (chat.sending || chat.closed) return;
+          const input = $("chatInput");
+          const text = input.value.trim();
+          if (!text) return;
+          chat.sending = true;
+          $("chatSend").disabled = true;
+          setChatStatus("");
+          try {
+            const res = await api("/chat/messages", {
+              method: "POST",
+              body: { message: text },
+              headers: chat.token ? { "X-Chat-Token": chat.token } : {},
+            });
+            if (res.ok) {
+              if (res.data.chat_token) {
+                chat.token = res.data.chat_token;
+                chatStore("set", chat.token);
+              }
+              input.value = "";
+              chat.lastChange = Date.now();
+              await pollChat(); // fetch from the cursor so messages stay in order
+              schedulePoll();
+              startRealtime();
+            } else if (res.status === 401) {
+              resetChat();
+              setChatStatus(
+                "Your chat session expired. Please send your message again.",
+                "warn",
+              );
+            } else if (res.status === 429) {
+              setChatStatus(
+                "You’re sending messages too quickly. Please wait a moment.",
+                "warn",
+              );
+            } else if (res.status === 409) {
+              setChatClosed(true);
+            } else {
+              setChatStatus("Message not sent. Please try again.", "bad");
+            }
+          } catch {
+            setChatStatus(
+              "No connection. Check your internet and try again.",
+              "bad",
+            );
+          }
+          chat.sending = false;
+          $("chatSend").disabled = false;
+        });
+
+        async function init() {
+          if (!token) {
+            show("notfound");
+            setHero("Tag not found", "Please check the QR code.");
+            return;
+          }
+          try {
+            const res = await api("");
+            if (res.ok) {
+              render(res.data);
+              if (tagStatus !== "recovered") {
+                recordScan();
+                chat.token = chatStore("get");
+                if (chat.token) {
+                  $("cta").hidden = true;
+                  $("done").hidden = false;
+                  openChat();
+                }
+              }
+            } else {
+              setHero("Tag not found", "Please check the QR code.");
+              show("notfound");
+            }
+          } catch {
+            setHero(
+              "Can’t reach the server",
+              "Check your connection and reload.",
+            );
+            show("notfound");
+          }
+        }
+        init();
+      })();
+    </script>
+  </body>
 </html>

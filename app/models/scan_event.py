@@ -27,6 +27,13 @@ class BaggageScanEvent(Base):
     )
     kind: Mapped[str] = mapped_column(String(10), nullable=False)
 
+    # Set on "found" reports where the finder also started a chat with the owner.
+    conversation_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("baggage_conversations.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+
     # Only set on "found" reports where the finder chose to share their location.
     latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
     longitude: Mapped[float | None] = mapped_column(Float, nullable=True)

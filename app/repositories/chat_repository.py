@@ -58,6 +58,18 @@ class ChatRepository:
         return result.scalar_one()
 
     # ── Shared ──────────────────────────────────────────────────────────────
+    async def get_for_baggage(
+        self, conversation_id: uuid.UUID, baggage_id: uuid.UUID
+    ) -> Conversation | None:
+        """A conversation id supplied by a finder must belong to the bag they scanned."""
+        result = await self.db.execute(
+            select(Conversation).where(
+                Conversation.id == conversation_id,
+                Conversation.baggage_id == baggage_id,
+            )
+        )
+        return result.scalar_one_or_none()
+
     async def add_message(
         self, conversation: Conversation, sender: ChatSender, body: str
     ) -> ChatMessage:
